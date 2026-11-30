@@ -160,7 +160,7 @@ namespace TechRent.Data
                         CategoryId = bikesCategory?.Id ?? 1,
                         Description = "Горный велосипед с алюминиевой рамой, 21 скоростью и гидравлическими тормозами. Подходит для города и лёгкого бездорожья.",
                         PricePerDay = 35,
-                        Deposit = 300,
+                        Deposit = 100,
                         AvailableQuantity = 6,
                         SupplierId = supplierId
                     },
@@ -170,7 +170,7 @@ namespace TechRent.Data
                         CategoryId = bikesCategory?.Id ?? 1,
                         Description = "Комфортный городской велосипед с корзиной и багажником. Идеален для прогулок по городу.",
                         PricePerDay = 25,
-                        Deposit = 200,
+                        Deposit = 60,
                         AvailableQuantity = 8,
                         SupplierId = supplierId
                     },
@@ -180,7 +180,7 @@ namespace TechRent.Data
                         CategoryId = bikesCategory?.Id ?? 1,
                         Description = "Электровелосипед с запасом хода до 100 км, съёмной батареей и семискоростной трансмиссией.",
                         PricePerDay = 55,
-                        Deposit = 500,
+                        Deposit = 160,
                         AvailableQuantity = 4,
                         SupplierId = supplierId
                     },
@@ -192,7 +192,7 @@ namespace TechRent.Data
                         CategoryId = fitnessCategory?.Id ?? 2,
                         Description = "Складная беговая дорожка с электроприводом, 12 программами тренировок и амортизацией бегового полотна.",
                         PricePerDay = 40,
-                        Deposit = 600,
+                        Deposit = 200,
                         AvailableQuantity = 3,
                         SupplierId = supplierId
                     },
@@ -202,7 +202,7 @@ namespace TechRent.Data
                         CategoryId = fitnessCategory?.Id ?? 2,
                         Description = "Профессиональный гребной тренажёр с воздушным сопротивлением и точным измерением нагрузки.",
                         PricePerDay = 30,
-                        Deposit = 400,
+                        Deposit = 130,
                         AvailableQuantity = 5,
                         SupplierId = supplierId
                     },
@@ -212,7 +212,7 @@ namespace TechRent.Data
                         CategoryId = fitnessCategory?.Id ?? 2,
                         Description = "Эллиптический тренажёр с плавным ходом, регулируемым сопротивлением и встроенными программами.",
                         PricePerDay = 45,
-                        Deposit = 550,
+                        Deposit = 180,
                         AvailableQuantity = 2,
                         SupplierId = supplierId
                     },
@@ -224,7 +224,7 @@ namespace TechRent.Data
                         CategoryId = campingCategory?.Id ?? 3,
                         Description = "Четырёхместная лёгкая палатка с усиленным тентом и быстрой сборкой. Для походов и кемпинга.",
                         PricePerDay = 20,
-                        Deposit = 150,
+                        Deposit = 50,
                         AvailableQuantity = 10,
                         SupplierId = supplierId
                     },
@@ -234,7 +234,7 @@ namespace TechRent.Data
                         CategoryId = campingCategory?.Id ?? 3,
                         Description = "Тёплый спальный мешок для температур до −5 °C. Компактно складывается в чехол.",
                         PricePerDay = 12,
-                        Deposit = 80,
+                        Deposit = 25,
                         AvailableQuantity = 15,
                         SupplierId = supplierId
                     },
@@ -244,7 +244,7 @@ namespace TechRent.Data
                         CategoryId = campingCategory?.Id ?? 3,
                         Description = "Анатомический рюкзак на 60 литров с дождевым чехлом и системой вентиляции спины.",
                         PricePerDay = 10,
-                        Deposit = 70,
+                        Deposit = 20,
                         AvailableQuantity = 12,
                         SupplierId = supplierId
                     },
@@ -256,7 +256,7 @@ namespace TechRent.Data
                         CategoryId = winterCategory?.Id ?? 4,
                         Description = "Комплект горных лыж с креплениями и ботинками. Подготовлены и заточены под карвинг.",
                         PricePerDay = 50,
-                        Deposit = 500,
+                        Deposit = 160,
                         AvailableQuantity = 6,
                         SupplierId = supplierId
                     },
@@ -266,7 +266,7 @@ namespace TechRent.Data
                         CategoryId = winterCategory?.Id ?? 4,
                         Description = "Универсальный сноуборд с креплениями для трасс любого уровня сложности.",
                         PricePerDay = 45,
-                        Deposit = 450,
+                        Deposit = 150,
                         AvailableQuantity = 5,
                         SupplierId = supplierId
                     },
@@ -276,7 +276,7 @@ namespace TechRent.Data
                         CategoryId = waterCategory?.Id ?? 5,
                         Description = "Надувной SUP-борд с веслом, насосом и гермомешком. Устойчив на воде и легко перевозится.",
                         PricePerDay = 40,
-                        Deposit = 350,
+                        Deposit = 110,
                         AvailableQuantity = 7,
                         SupplierId = supplierId
                     },
@@ -286,7 +286,7 @@ namespace TechRent.Data
                         CategoryId = waterCategory?.Id ?? 5,
                         Description = "Надувной двухместный каяк с вёслами и ремонтным набором. Для спокойной воды и прогулок.",
                         PricePerDay = 35,
-                        Deposit = 300,
+                        Deposit = 100,
                         AvailableQuantity = 4,
                         SupplierId = supplierId
                     },
@@ -298,7 +298,7 @@ namespace TechRent.Data
                         CategoryId = teamCategory?.Id ?? 6,
                         Description = "Комплект для пляжного и паркового волейбола: сетка с креплениями и мяч.",
                         PricePerDay = 15,
-                        Deposit = 100,
+                        Deposit = 30,
                         AvailableQuantity = 8,
                         SupplierId = supplierId
                     },
@@ -308,7 +308,7 @@ namespace TechRent.Data
                         CategoryId = teamCategory?.Id ?? 6,
                         Description = "Пара складных ворот из алюминия с сеткой и креплениями. Быстро собираются на поле.",
                         PricePerDay = 18,
-                        Deposit = 120,
+                        Deposit = 40,
                         AvailableQuantity = 6,
                         SupplierId = supplierId
                     }
