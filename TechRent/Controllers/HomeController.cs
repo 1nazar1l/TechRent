@@ -18,27 +18,27 @@ namespace TechRent.Controllers
 
         public async Task<IActionResult> Index()
         {
-            // Получаем оборудование с отзывами и сортируем по популярности
-            // Популярность = средний рейтинг + количество бронирований
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ = пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             var equipmentWithStats = await _context.Equipments
                 .Include(e => e.Reviews)
                 .Include(e => e.Bookings)
                 .Select(e => new
                 {
                     Equipment = e,
-                    AverageRating = e.Reviews.Any() ? e.Reviews.Average(r => r.Rating) : 0,
-                    ReviewCount = e.Reviews.Count(),
-                    BookingCount = e.Bookings.Count(b => b.Status == "Подтверждено" || b.Status == "Завершено")
+                    AverageRating = e.Reviews.Any(r => r.IsApproved) ? e.Reviews.Where(r => r.IsApproved).Average(r => r.Rating) : 0,
+                    ReviewCount = e.Reviews.Count(r => r.IsApproved),
+                    BookingCount = e.Bookings.Count(b => b.Status == "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" || b.Status == "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
                 })
                 .ToListAsync();
 
-            // Сортируем по комбинированному рейтингу:
-            // 70% от среднего рейтинга + 30% от количества бронирований
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:
+            // 70% пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + 30% пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             var popularEquipment = equipmentWithStats
                 .OrderByDescending(e => (e.AverageRating * 0.7) + (Math.Min(e.BookingCount, 100) / 100.0 * 5 * 0.3))
                 .ThenByDescending(e => e.BookingCount)
                 .Select(e => e.Equipment)
-                .Take(8) // Берем топ-8 популярных товаров
+                .Take(8) // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-8 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 .ToList();
 
             return View(popularEquipment);
@@ -51,16 +51,16 @@ namespace TechRent.Controllers
 
         public IActionResult TestData()
         {
-            // Тестовый метод для просмотра данных
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             var equipment = _context.Equipments.ToList();
             var reviews = _context.Reviews.ToList();
 
             ViewBag.EquipmentCount = equipment.Count;
             ViewBag.ReviewsCount = reviews.Count;
 
-            return Content($"База данных содержит: {ViewBag.EquipmentCount} единиц оборудования и {ViewBag.ReviewsCount} отзывов. " +
-                           $"Тестовый админ: admin@techrent.com / Admin123! ; " +
-                           $"Тестовый пользователь: user@example.com / User123!");
+            return Content($"пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: {ViewBag.EquipmentCount} пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ {ViewBag.ReviewsCount} пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. " +
+                           $"пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ: admin@techrent.com / Admin123! ; " +
+                           $"пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: user@example.com / User123!");
         }
     }
 }

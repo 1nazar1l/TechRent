@@ -88,9 +88,9 @@ namespace TechRent.Controllers
             // Для каждого оборудования вычисляем средний рейтинг
             foreach (var favorite in favorites)
             {
-                if (favorite.Equipment.Reviews != null && favorite.Equipment.Reviews.Any())
+                if (favorite.Equipment.Reviews != null && favorite.Equipment.Reviews.Any(r => r.IsApproved))
                 {
-                    favorite.Equipment.AverageRating = favorite.Equipment.Reviews.Average(r => r.Rating);
+                    favorite.Equipment.AverageRating = favorite.Equipment.Reviews.Where(r => r.IsApproved).Average(r => r.Rating);
                 }
             }
 

@@ -163,12 +163,12 @@
         <div class="products-grid">
             @foreach (var item in Model.Take(4))
             {
-                var averageRating = item.Reviews != null && item.Reviews.Any()
-                ? item.Reviews.Average(r => r.Rating).ToString("F1")
+                var averageRating = item.Reviews != null && item.Reviews.Any(r => r.IsApproved)
+                ? item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating).ToString("F1")
                 : "0.0";
-                var reviewCount = item.Reviews?.Count ?? 0;
-                var roundedRating = item.Reviews != null && item.Reviews.Any()
-                ? (int)Math.Round(item.Reviews.Average(r => r.Rating))
+                var reviewCount = item.Reviews?.Count(r => r.IsApproved) ?? 0;
+                var roundedRating = item.Reviews != null && item.Reviews.Any(r => r.IsApproved)
+                ? (int)Math.Round(item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating))
                 : 0;
 
                 <article class="product-card">

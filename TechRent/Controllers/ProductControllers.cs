@@ -37,9 +37,9 @@ namespace TechRent.Controllers
             }
 
             // Calculate average rating
-            if (equipment.Reviews != null && equipment.Reviews.Any())
+            if (equipment.Reviews != null && equipment.Reviews.Any(r => r.IsApproved))
             {
-                equipment.AverageRating = equipment.Reviews.Average(r => r.Rating);
+                equipment.AverageRating = equipment.Reviews.Where(r => r.IsApproved).Average(r => r.Rating);
             }
 
             // Для каждого отзыва проверяем, арендовал ли пользователь оборудование

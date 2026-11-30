@@ -131,10 +131,10 @@
                 <div class="products-grid">
                     @foreach (var item in Model)
                     {
-                        var averageRating = item.Reviews != null && item.Reviews.Any() 
-                            ? item.Reviews.Average(r => r.Rating).ToString("F1") 
+                        var averageRating = item.Reviews != null && item.Reviews.Any(r => r.IsApproved)
+                            ? item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating).ToString("F1")
                             : "0.0";
-                        var reviewCount = item.Reviews?.Count ?? 0;
+                        var reviewCount = item.Reviews?.Count(r => r.IsApproved) ?? 0;
                         
                         <article class="product-card">
                             <div class="product-badge">
@@ -180,9 +180,9 @@
                                 <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 8px;">
                                     @{
                                         double ratingValue = 0;
-                                        if (item.Reviews != null && item.Reviews.Any())
+                                        if (item.Reviews != null && item.Reviews.Any(r => r.IsApproved))
                                         {
-                                            ratingValue = item.Reviews.Average(r => r.Rating);
+                                            ratingValue = item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating);
                                         }
                                         int roundedRating = (int)Math.Round(ratingValue);
                                     }
@@ -198,7 +198,7 @@
                                             <span class="material-symbols-outlined empty-star" style="font-size: 17px;">star</span>
                                         }
                                     }
-                                    <span style="font-size: 13px; color: var(--text-muted); margin-left: 4px;">(@(item.Reviews?.Count ?? 0) отзывов)</span>
+                                    <span style="font-size: 13px; color: var(--text-muted); margin-left: 4px;">(@(item.Reviews?.Count(r => r.IsApproved) ?? 0) отзывов)</span>
                                 </div>
                                 
                                 <div class="specs">

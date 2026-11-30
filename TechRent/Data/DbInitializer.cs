@@ -350,6 +350,7 @@ namespace TechRent.Data
                             EquipmentId = equipments[0].Id, // Горный велосипед Trek Marlin 7
                             Rating = 5,
                             Comment = "Брал велосипед на выходные — всё в отличном состоянии, передачи переключаются плавно. Доставили вовремя.",
+                            IsApproved = true,
                             CreatedAt = DateTime.Now.AddDays(-7)
                         },
                         new Review
@@ -358,6 +359,7 @@ namespace TechRent.Data
                             EquipmentId = equipments[2].Id, // Электровелосипед Himo C26
                             Rating = 5,
                             Comment = "Электровелосипед просто огонь! Батареи хватило на весь день, очень удобно для поездок по городу.",
+                            IsApproved = true,
                             CreatedAt = DateTime.Now.AddDays(-5)
                         },
                         new Review
@@ -366,6 +368,7 @@ namespace TechRent.Data
                             EquipmentId = equipments[9].Id, // Горные лыжи Atomic Redster
                             Rating = 4,
                             Comment = "Лыжи подготовлены хорошо, ботинки подошли по размеру. Немного поцарапаны, но на катание не влияет.",
+                            IsApproved = true,
                             CreatedAt = DateTime.Now.AddDays(-3)
                         },
                         new Review
@@ -374,6 +377,7 @@ namespace TechRent.Data
                             EquipmentId = equipments[5].Id, // Эллиптический тренажёр Sole E35
                             Rating = 5,
                             Comment = "Тренажёр тихий и плавный, собрали за пару минут. Отличная альтернатива спортзалу дома.",
+                            IsApproved = true,
                             CreatedAt = DateTime.Now.AddDays(-1)
                         }
                     };

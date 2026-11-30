@@ -86,11 +86,11 @@
                     @foreach (var favorite in Model)
                     {
                         var equipment = favorite.Equipment;
-                        var averageRating = equipment?.Reviews != null && equipment.Reviews.Any()
-                        ? equipment.Reviews.Average(r => r.Rating).ToString("F1")
+                        var averageRating = equipment?.Reviews != null && equipment.Reviews.Any(r => r.IsApproved)
+                        ? equipment.Reviews.Where(r => r.IsApproved).Average(r => r.Rating).ToString("F1")
                         : "0.0";
-                        var roundedRating = equipment?.Reviews != null && equipment.Reviews.Any()
-                        ? (int)Math.Round(equipment.Reviews.Average(r => r.Rating))
+                        var roundedRating = equipment?.Reviews != null && equipment.Reviews.Any(r => r.IsApproved)
+                        ? (int)Math.Round(equipment.Reviews.Where(r => r.IsApproved).Average(r => r.Rating))
                         : 0;
 
                         <div class="favorite-card">
@@ -128,7 +128,7 @@
                                         }
                                     }
                                     <span class="rating-value">@averageRating</span>
-                                    <span class="rating-count">(@(equipment?.Reviews?.Count ?? 0))</span>
+                                    <span class="rating-count">(@(equipment?.Reviews?.Count(r => r.IsApproved) ?? 0))</span>
                                 </div>
 
                                 <div class="favorite-price">

@@ -108,8 +108,8 @@ namespace TechRent.Controllers
             // Вычисляем средний рейтинг для каждого оборудования
             foreach (var item in equipmentWithDetails)
             {
-                item.AverageRating = item.Reviews != null && item.Reviews.Any()
-                    ? item.Reviews.Average(r => r.Rating)
+                item.AverageRating = item.Reviews != null && item.Reviews.Any(r => r.IsApproved)
+                    ? item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating)
                     : 0;
             }
 
