@@ -426,3 +426,7 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+# Legacy SQLite local database
+TechRent.db
+TechRent.db-shm
+TechRent.db-wal

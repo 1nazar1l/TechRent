@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TechRent.Data;
 using Microsoft.AspNetCore.Identity.UI;
-using TechRent.Services; // Добавьте эту строку
+using TechRent.Services; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 
 namespace TechRent
 {
@@ -16,26 +16,26 @@ namespace TechRent
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlite(connectionString));
+                options.UseSqlServer(connectionString));
 
-            // НАСТРОЙКА IDENTITY
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ IDENTITY
             //builder.Services.AddDefaultIdentity<IdentityUser>(options =>
             //{
-            //    options.SignIn.RequireConfirmedAccount = true; // Меняем на true для подтверждения email
+            //    options.SignIn.RequireConfirmedAccount = true; // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ true пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ email
             //    options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
             //})
             //.AddRoles<IdentityRole>()
             //.AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddDefaultIdentity<IdentityUser>(options =>
             {
-                options.SignIn.RequireConfirmedAccount = false; // Временно для тестирования
+                options.SignIn.RequireConfirmedAccount = false; // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
-            builder.Services.AddRazorPages(); // ВАЖНО: добавляем поддержку Razor Pages для Identity
+            builder.Services.AddRazorPages(); // пїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Razor Pages пїЅпїЅпїЅ Identity
 
-            // Регистрация EmailSender (добавьте эти строки)
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ EmailSender (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
             builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             var app = builder.Build();
@@ -50,16 +50,16 @@ namespace TechRent
             app.UseStaticFiles();
             app.UseRouting();
 
-            app.UseAuthentication(); // обязательно для Identity
+            app.UseAuthentication(); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Identity
             app.UseAuthorization();
 
-            // ВАЖНО: добавляем маршруты для Razor Pages Identity
-            app.MapRazorPages(); // ЭТО НУЖНО ДОБАВИТЬ!
+            // пїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Razor Pages Identity
+            app.MapRazorPages(); // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
-            // Инициализация БД
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ
             using (var scope = app.Services.CreateScope())
             {
                 await DbInitializer.Initialize(scope.ServiceProvider);

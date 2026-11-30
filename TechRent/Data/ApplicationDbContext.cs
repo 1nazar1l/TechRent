@@ -92,6 +92,13 @@ namespace TechRent.Data
                 .WithMany()
                 .HasForeignKey(b => b.OfficeId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Денежные поля — фиксированная точность для SQL Server
+            modelBuilder.Entity<Booking>().Property(b => b.TotalPrice).HasPrecision(18, 2);
+            modelBuilder.Entity<Booking>().Property(b => b.DepositPaid).HasPrecision(18, 2);
+            modelBuilder.Entity<Booking>().Property(b => b.Fine).HasPrecision(18, 2);
+            modelBuilder.Entity<Booking>().Property(b => b.DeliveryCost).HasPrecision(18, 2);
+            modelBuilder.Entity<Delivery>().Property(d => d.Cost).HasPrecision(18, 2);
         }
     }
 }
