@@ -170,18 +170,7 @@
                                     </td>
                                     <td>
                                         <div class="rating">
-                                            @for (int i = 0; i < 5; i++)
-                                            {
-                                                if (i < item.Rating)
-                                                {
-                                                    <span class="star-icon material-symbols-outlined" style="color: var(--rating-color);">star</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="star-icon material-symbols-outlined" style="color: var(--border-strong);">star</span>
-                                                }
-                                            }
-                                            <span style="margin-left: 4px;">@item.Rating/5</span>
+                                            <span>@item.Rating/5</span>
                                         </div>
                                     </td>
                                     <td>
@@ -313,11 +302,6 @@
     .rating {
         display: flex;
         align-items: center;
-        gap: 2px;
-    }
-    .star-icon {
-        font-size: 18px;
-        font-variation-settings: 'FILL' 1;
     }
 </style>
 
