@@ -54,7 +54,7 @@
             </div>
 
             <!-- Register Form -->
-            <form class="auth-form" asp-controller="Account" asp-action="Register" method="post">
+            <form class="auth-form" id="register-form" asp-controller="Account" asp-action="Register" method="post" novalidate>
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
 
@@ -136,7 +136,11 @@
                     </label>
                 </div>
 
-                <button type="submit" class="auth-button">Создать аккаунт</button>
+                <button type="submit" class="auth-button" id="register-submit">Создать аккаунт</button>
+
+                <div class="alert alert-danger" id="register-errors" role="alert" style="display: none; margin-top: 16px;">
+                    <ul></ul>
+                </div>
             </form>
 
             <!-- Footer Link -->
@@ -160,4 +164,76 @@
             toggleButton.textContent = 'visibility_off';
         }
     }
+
+    (function () {
+        const form = document.getElementById('register-form');
+        const submitButton = document.getElementById('register-submit');
+        const errorsBox = document.getElementById('register-errors');
+        const errorsList = errorsBox ? errorsBox.querySelector('ul') : null;
+
+        if (!form || !submitButton || !errorsBox || !errorsList) {
+            return;
+        }
+
+        const defaultButtonText = submitButton.textContent;
+
+        function clearErrors() {
+            errorsList.innerHTML = '';
+            errorsBox.style.display = 'none';
+        }
+
+        function showErrors(messages) {
+            errorsList.innerHTML = '';
+            messages.forEach(function (message) {
+                const item = document.createElement('li');
+                item.textContent = message;
+                errorsList.appendChild(item);
+            });
+            errorsBox.style.display = 'block';
+            errorsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            clearErrors();
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Создаём аккаунт...';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const messages = Array.from(doc.querySelectorAll('.alert-danger li'))
+                    .map(function (item) { return (item.textContent || '').trim(); })
+                    .filter(function (message) { return message.length > 0; });
+
+                const uniqueMessages = messages.filter(function (message, index) {
+                    return messages.indexOf(message) === index;
+                });
+
+                if (uniqueMessages.length > 0) {
+                    showErrors(uniqueMessages);
+                } else {
+                    window.location.href = '@Url.Action("Auth", "Account")';
+                }
+            } catch (error) {
+                showErrors(['Не удалось отправить форму. Проверьте подключение к сети и попробуйте ещё раз.']);
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = defaultButtonText;
+            }
+        });
+    })();
 </script>
