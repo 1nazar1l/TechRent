@@ -27,13 +27,24 @@
 
 При первом запуске миграции применяются автоматически: создаётся база данных `RentSport`, роли, учётные записи и демонстрационный спортивный инвентарь.
 
-## Тестовые учётные записи
+## Учётные записи при инициализации
 
-| Роль | Email | Пароль |
-|------|-------|--------|
-| Администратор | admin@rentoffice.com | Admin123! |
-| Пользователь | user@rentoffice.com | User123! |
-| Поставщик | supplier@rentoffice.com | Supplier123! |
+Логины и пароли администратора, пользователя и поставщика не хранятся в исходном коде. При первом запуске они читаются из секции `SeedAccounts`, которую нужно задать через user-secrets (для разработки) или переменные окружения (для публикации).
+
+Настройка через user-secrets:
+
+```
+dotnet user-secrets set "SeedAccounts:AdminEmail" "admin@example.com" --project TechRent\TechRent.csproj
+dotnet user-secrets set "SeedAccounts:AdminPassword" "ваш-пароль" --project TechRent\TechRent.csproj
+dotnet user-secrets set "SeedAccounts:UserEmail" "user@example.com" --project TechRent\TechRent.csproj
+dotnet user-secrets set "SeedAccounts:UserPassword" "ваш-пароль" --project TechRent\TechRent.csproj
+dotnet user-secrets set "SeedAccounts:SupplierEmail" "supplier@example.com" --project TechRent\TechRent.csproj
+dotnet user-secrets set "SeedAccounts:SupplierPassword" "ваш-пароль" --project TechRent\TechRent.csproj
+```
+
+Те же значения можно передать переменными окружения: `SeedAccounts__AdminEmail`, `SeedAccounts__AdminPassword` и т.д.
+
+Если учётная запись уже существует, инициализация обновит её email и пароль на указанные значения, не удаляя базу и связанные данные. Если пароль не задан, при создании новой учётной записи он будет сгенерирован и выведен в консоль один раз.
 
 ## Сброс базы данных
 

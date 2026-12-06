@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 using TechRent.Models.Entities;
 
 namespace TechRent.Data
@@ -28,69 +30,22 @@ namespace TechRent.Data
                 }
             }
 
-            // ===== 2. СОЗДАНИЕ ТЕСТОВЫХ ПОЛЬЗОВАТЕЛЕЙ =====
+            // ===== 2. СОЗДАНИЕ УЧЁТНЫХ ЗАПИСЕЙ =====
+            // Логины и пароли не хранятся в коде: они задаются через
+            // user-secrets или переменные окружения (секция SeedAccounts).
+            // Если пароль не задан, он генерируется случайно и выводится в консоль.
+            var seedOptions = scope.ServiceProvider
+                .GetRequiredService<IOptions<SeedAccountsOptions>>().Value;
 
-            // Администратор (логин и пароль не меняем)
-            string adminEmail = "admin@rentoffice.com";
-            string adminPassword = "Admin123!";
+            await EnsureSeedUserAsync(
+                userManager, "Admin", seedOptions.AdminEmail, seedOptions.AdminPassword);
 
-            if (await userManager.FindByEmailAsync(adminEmail) == null)
-            {
-                var admin = new IdentityUser
-                {
-                    UserName = adminEmail,
-                    Email = adminEmail,
-                    EmailConfirmed = true
-                };
-                var result = await userManager.CreateAsync(admin, adminPassword);
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(admin, "Admin");
-                    Console.WriteLine($"Администратор '{adminEmail}' создан.");
-                }
-            }
+            var demoUser = await EnsureSeedUserAsync(
+                userManager, "User", seedOptions.UserEmail, seedOptions.UserPassword);
 
-            // Обычный пользователь
-            string userEmail = "user@rentoffice.com";
-            string userPassword = "User123!";
+            var supplierUser = await EnsureSeedUserAsync(
+                userManager, "Supplier", seedOptions.SupplierEmail, seedOptions.SupplierPassword);
 
-            if (await userManager.FindByEmailAsync(userEmail) == null)
-            {
-                var user = new IdentityUser
-                {
-                    UserName = userEmail,
-                    Email = userEmail,
-                    EmailConfirmed = true
-                };
-                var result = await userManager.CreateAsync(user, userPassword);
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(user, "User");
-                    Console.WriteLine($"Пользователь '{userEmail}' создан.");
-                }
-            }
-
-            // Поставщик
-            string supplierEmail = "supplier@rentoffice.com";
-            string supplierPassword = "Supplier123!";
-
-            if (await userManager.FindByEmailAsync(supplierEmail) == null)
-            {
-                var supplier = new IdentityUser
-                {
-                    UserName = supplierEmail,
-                    Email = supplierEmail,
-                    EmailConfirmed = true
-                };
-                var result = await userManager.CreateAsync(supplier, supplierPassword);
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(supplier, "Supplier");
-                    Console.WriteLine($"Поставщик '{supplierEmail}' создан.");
-                }
-            }
-
-            var supplierUser = await userManager.FindByEmailAsync(supplierEmail);
             var supplierId = supplierUser?.Id;
 
             // ===== 3. ДОБАВЛЕНИЕ КАТЕГОРИЙ (если их нет) =====
@@ -337,7 +292,7 @@ namespace TechRent.Data
             // ===== 6. ДОБАВЛЕНИЕ ОТЗЫВОВ (если их нет) =====
             if (!context.Reviews.Any())
             {
-                var existingUser = await userManager.FindByEmailAsync("user@rentoffice.com");
+                var existingUser = demoUser;
                 var equipments = await context.Equipments.ToListAsync();
 
                 if (existingUser != null && equipments.Count >= 10)
@@ -389,6 +344,120 @@ namespace TechRent.Data
             }
 
             Console.WriteLine("База данных успешно инициализирована для RentSport!");
+        }
+
+        /// <summary>
+        /// Находит учётную запись по email или роли и при необходимости
+        /// создаёт её либо обновляет email/пароль из конфигурации.
+        /// </summary>
+        private static async Task<IdentityUser?> EnsureSeedUserAsync(
+            UserManager<IdentityUser> userManager,
+            string role,
+            string? configuredEmail,
+            string? configuredPassword)
+        {
+            var email = string.IsNullOrWhiteSpace(configuredEmail) ? null : configuredEmail.Trim();
+            var password = string.IsNullOrWhiteSpace(configuredPassword) ? null : configuredPassword;
+
+            IdentityUser? user = null;
+            if (email != null)
+            {
+                user = await userManager.FindByEmailAsync(email);
+            }
+
+            // Старые учётные записи ищем по роли — так их можно переименовать,
+            // не удаляя базу и не теряя связанные данные.
+            user ??= (await userManager.GetUsersInRoleAsync(role)).FirstOrDefault();
+
+            if (user == null)
+            {
+                var emailToCreate = email ?? $"{role.ToLowerInvariant()}@rentsport.local";
+                var generatedPassword = false;
+
+                if (password == null)
+                {
+                    password = GenerateSeedPassword();
+                    generatedPassword = true;
+                }
+
+                user = new IdentityUser
+                {
+                    UserName = emailToCreate,
+                    Email = emailToCreate,
+                    EmailConfirmed = true
+                };
+
+                var createResult = await userManager.CreateAsync(user, password);
+                if (!createResult.Succeeded)
+                {
+                    Console.WriteLine(
+                        $"Не удалось создать учётную запись '{emailToCreate}': " +
+                        string.Join("; ", createResult.Errors.Select(e => e.Description)));
+                    return null;
+                }
+
+                await userManager.AddToRoleAsync(user, role);
+                Console.WriteLine($"Учётная запись '{emailToCreate}' ({role}) создана.");
+
+                if (generatedPassword)
+                {
+                    Console.WriteLine(
+                        $"Сгенерированный пароль для '{emailToCreate}': {password}. " +
+                        $"Задайте SeedAccounts:{role}Password, чтобы не выводить его в консоль.");
+                }
+
+                return user;
+            }
+
+            if (!await userManager.IsInRoleAsync(user, role))
+            {
+                await userManager.AddToRoleAsync(user, role);
+            }
+
+            if (email != null && !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+            {
+                var setEmailResult = await userManager.SetEmailAsync(user, email);
+                var setUserNameResult = await userManager.SetUserNameAsync(user, email);
+
+                if (setEmailResult.Succeeded && setUserNameResult.Succeeded)
+                {
+                    user.EmailConfirmed = true;
+                    await userManager.UpdateAsync(user);
+                    Console.WriteLine($"Email учётной записи ({role}) обновлён на '{email}'.");
+                }
+                else
+                {
+                    Console.WriteLine(
+                        $"Не удалось обновить email ({role}): " +
+                        string.Join("; ", setEmailResult.Errors
+                            .Concat(setUserNameResult.Errors)
+                            .Select(e => e.Description)));
+                }
+            }
+
+            if (password != null && !await userManager.CheckPasswordAsync(user, password))
+            {
+                var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+                var resetResult = await userManager.ResetPasswordAsync(user, resetToken, password);
+
+                if (resetResult.Succeeded)
+                {
+                    Console.WriteLine($"Пароль учётной записи ({role}) обновлён.");
+                }
+                else
+                {
+                    Console.WriteLine(
+                        $"Не удалось обновить пароль ({role}): " +
+                        string.Join("; ", resetResult.Errors.Select(e => e.Description)));
+                }
+            }
+
+            return user;
+        }
+
+        private static string GenerateSeedPassword()
+        {
+            return Convert.ToHexString(RandomNumberGenerator.GetBytes(12)) + "aA1!";
         }
     }
 }

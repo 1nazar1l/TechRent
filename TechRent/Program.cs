@@ -14,6 +14,9 @@ namespace TechRent
 
             builder.Services.AddControllersWithViews();
 
+            builder.Services.Configure<SeedAccountsOptions>(
+                builder.Configuration.GetSection(SeedAccountsOptions.SectionName));
+
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
