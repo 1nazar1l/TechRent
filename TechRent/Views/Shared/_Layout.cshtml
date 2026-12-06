@@ -98,14 +98,6 @@
             }
 
             <div class="header-actions">
-                @if (Convert.ToString(ViewData["header"]) == "with_search")
-                {
-                    <div class="search">
-                        <span class="search-icon material-symbols-outlined">search</span>
-                        <input type="text" class="search-input" placeholder="Поиск по каталогу...">
-                    </div>
-                }
-
                 <button class="icon-button" onclick="toggleTheme()" id="theme-toggle" aria-label="Переключить тему">
                     <span class="material-symbols-outlined" id="theme-icon">light_mode</span>
                 </button>
