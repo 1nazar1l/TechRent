@@ -3094,6 +3094,8 @@
 
 .accessories-section {
     margin-top: 1rem;
+    padding: 1.1rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
 }
 
 .accessories-title {
@@ -3118,6 +3120,12 @@
     color: var(--text-secondary);
     font-size: 0.68rem;
     font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .accessories-section {
+        padding: 0.9rem 1rem 1.1rem;
+    }
 }
 
 .pending-badge {
