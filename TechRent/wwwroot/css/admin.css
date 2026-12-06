@@ -1830,9 +1830,7 @@
 .price-cell {
     font-weight: 800;
     color: var(--text-primary);
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
+    white-space: nowrap;
 }
 
 .price-cell .br-icon,
