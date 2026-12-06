@@ -1,10 +1,19 @@
 ﻿@Html.AntiForgeryToken()
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"]</title>
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+            } catch (e) { }
+        })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +23,9 @@
     <link rel="stylesheet" href="~/css/base.css" />
     <link rel="stylesheet" href="~/css/crud_forms.css" />
     <link rel="stylesheet" href="~/css/@(ViewData["css"]).css" />
+    <link rel="stylesheet" href="~/css/theme-light.css" />
 </head>
-<body data-theme="light">
+<body>
     <div class="site-wrapper">
         <header class="header">
             @if (Convert.ToString(ViewData["css"]) == "admin")
