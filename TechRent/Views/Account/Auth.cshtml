@@ -76,7 +76,7 @@
                     <div class="input-wrapper">
                         <span class="input-icon material-symbols-outlined">lock</span>
                         <input type="password" id="Password" name="Password" class="form-input" placeholder="Введите ваш пароль" autocomplete="current-password" required>
-                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                        <button type="button" class="password-toggle" onclick="togglePasswordField('Password')" hidden>
                             <span class="material-symbols-outlined">visibility_off</span>
                         </button>
                     </div>
@@ -102,19 +102,6 @@
 </main>
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('Password');
-        const toggleButton = document.querySelector('.password-toggle span');
-
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleButton.textContent = 'visibility';
-        } else {
-            passwordInput.type = 'password';
-            toggleButton.textContent = 'visibility_off';
-        }
-    }
-
     (function () {
         const link = document.getElementById('forgot-password-link');
         const emailInput = document.getElementById('Email');

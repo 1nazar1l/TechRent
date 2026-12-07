@@ -97,7 +97,7 @@
                     <div class="input-wrapper">
                         <span class="input-icon material-symbols-outlined">lock</span>
                         <input type="password" id="Password" name="Password" class="form-input" placeholder="Придумайте пароль" autocomplete="new-password" required>
-                        <button type="button" class="password-toggle" onclick="togglePassword('Password')">
+                        <button type="button" class="password-toggle" onclick="togglePasswordField('Password')" hidden>
                             <span class="material-symbols-outlined">visibility_off</span>
                         </button>
                     </div>
@@ -107,7 +107,7 @@
                     <div class="input-wrapper">
                         <span class="input-icon material-symbols-outlined">lock</span>
                         <input type="password" id="ConfirmPassword" name="ConfirmPassword" class="form-input" placeholder="Повторите пароль" autocomplete="new-password" required>
-                        <button type="button" class="password-toggle" onclick="togglePassword('ConfirmPassword')">
+                        <button type="button" class="password-toggle" onclick="togglePasswordField('ConfirmPassword')" hidden>
                             <span class="material-symbols-outlined">visibility_off</span>
                         </button>
                     </div>
@@ -152,19 +152,6 @@
 </main>
 
 <script>
-    function togglePassword(fieldId) {
-        const passwordInput = document.getElementById(fieldId);
-        const toggleButton = passwordInput.parentElement.querySelector('.password-toggle span');
-
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleButton.textContent = 'visibility';
-        } else {
-            passwordInput.type = 'password';
-            toggleButton.textContent = 'visibility_off';
-        }
-    }
-
     (function () {
         const form = document.getElementById('register-form');
         const submitButton = document.getElementById('register-submit');

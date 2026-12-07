@@ -190,6 +190,11 @@
     transition: all 0.2s;
 }
 
+/* Кнопка «глаз» скрыта, пока пользователь не начнёт вводить пароль сам. */
+.password-toggle[hidden] {
+    display: none;
+}
+
 .password-toggle:hover {
     color: var(--primary-dark);
     background-color: rgba(var(--primary-color-rgb), 0.16);
@@ -197,6 +202,29 @@
 
 .password-toggle .material-symbols-outlined {
     font-size: 1.125rem;
+}
+
+.password-security-hint {
+    display: none;
+    margin: 0.4rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.password-security-hint.is-visible {
+    display: block;
+}
+
+/* Событие для JS: браузер автоматически заполнил поле пароля. */
+@keyframes password-autofill-detected {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
+input:-webkit-autofill {
+    animation-name: password-autofill-detected;
+    animation-duration: 0.01s;
 }
 
 /* Password Header */
