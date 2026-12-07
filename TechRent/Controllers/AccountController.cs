@@ -194,6 +194,114 @@ namespace TechRent.Controllers
             return RedirectToAction("Auth", "Account");
         }
 
+        // POST: Account/ForgotPassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || !new EmailAddressAttribute().IsValid(email))
+            {
+                return Json(new { success = false, message = "Введите корректный адрес электронной почты." });
+            }
+
+            var recipientEmail = email.Trim();
+            var genericMessage = "Если аккаунт с таким email существует, мы отправили на него письмо со ссылкой для сброса пароля.";
+            var user = await _userManager.FindByEmailAsync(recipientEmail);
+
+            if (user == null)
+            {
+                return Json(new { success = true, message = genericMessage });
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetLink = Url.Action(
+                "ResetPassword",
+                "Account",
+                new { userId = user.Id, token },
+                protocol: Request.Scheme);
+
+            try
+            {
+                await _emailSender.SendEmailAsync(
+                    recipientEmail,
+                    "Сброс пароля RentSport",
+                    $@"
+                    <html>
+                    <body style='font-family: Arial, sans-serif;'>
+                        <h2>Сброс пароля RentSport</h2>
+                        <p>Здравствуйте!</p>
+                        <p>Мы получили запрос на изменение пароля для вашего аккаунта. Чтобы задать новый пароль, нажмите на кнопку ниже:</p>
+                        <p><a href='{resetLink}' style='background-color: #ff7a1a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Изменить пароль</a></p>
+                        <p>Если кнопка не работает, скопируйте и вставьте эту ссылку в браузер:</p>
+                        <p>{resetLink}</p>
+                        <p>Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.</p>
+                        <p>С уважением,<br>Команда RentSport</p>
+                    </body>
+                    </html>");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Email error: {ex.Message}");
+                return Json(new
+                {
+                    success = false,
+                    message = "Не удалось отправить письмо. Проверьте настройки почты и попробуйте позже."
+                });
+            }
+
+            return Json(new
+            {
+                success = true,
+                message = $"Письмо со ссылкой для сброса пароля отправлено на {recipientEmail}. Проверьте входящие и папку «Спам»."
+            });
+        }
+
+        // GET: Account/ResetPassword
+        [HttpGet]
+        public IActionResult ResetPassword(string userId, string token)
+        {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+            {
+                TempData["ErrorMessage"] = "Ссылка для сброса пароля недействительна. Запросите новое письмо.";
+                return RedirectToAction("Auth", "Account");
+            }
+
+            return View(new ResetPasswordViewModel { UserId = userId, Token = token });
+        }
+
+        // POST: Account/ResetPassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userManager.FindByIdAsync(model.UserId);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Пользователь не найден. Запросите новое письмо для сброса пароля.");
+                return View(model);
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
+
+            if (result.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Пароль успешно изменён. Войдите в аккаунт с новым паролем.";
+                return RedirectToAction("Auth", "Account");
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, GetIdentityErrorMessage(error));
+            }
+
+            return View(model);
+        }
+
         private static string GetIdentityErrorMessage(IdentityError error)
         {
             return error.Code switch

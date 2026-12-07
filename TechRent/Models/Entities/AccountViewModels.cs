@@ -15,6 +15,24 @@ namespace TechRent.Models.Entities
         public bool RememberMe { get; set; }
     }
 
+    public class ResetPasswordViewModel
+    {
+        [Required]
+        public string UserId { get; set; }
+
+        [Required]
+        public string Token { get; set; }
+
+        [Required(ErrorMessage = "Введите новый пароль")]
+        [StringLength(100, ErrorMessage = "Пароль должен содержать не менее {2} символов.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; }
+
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "Пароли не совпадают")]
+        public string ConfirmPassword { get; set; }
+    }
+
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Имя обязательно")]

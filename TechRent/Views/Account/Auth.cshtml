@@ -71,7 +71,7 @@
                 <div class="form-group">
                     <div class="password-header">
                         <label class="form-label" for="Password">Пароль</label>
-                        <a href="#" class="forgot-link">Забыли пароль?</a>
+                        <a href="#" class="forgot-link" id="forgot-password-link">Забыли пароль?</a>
                     </div>
                     <div class="input-wrapper">
                         <span class="input-icon material-symbols-outlined">lock</span>
@@ -84,6 +84,14 @@
 
                 <button type="submit" class="auth-button">Войти</button>
             </form>
+
+            <div class="alert alert-success" id="forgot-success" role="status" style="display: none; margin-top: 16px;">
+                <ul></ul>
+            </div>
+
+            <div class="alert alert-danger" id="forgot-error" role="alert" style="display: none; margin-top: 16px;">
+                <ul></ul>
+            </div>
 
             <!-- Footer Link -->
             <div class="auth-footer">
@@ -106,4 +114,77 @@
             toggleButton.textContent = 'visibility_off';
         }
     }
+
+    (function () {
+        const link = document.getElementById('forgot-password-link');
+        const emailInput = document.getElementById('Email');
+        const successBox = document.getElementById('forgot-success');
+        const errorBox = document.getElementById('forgot-error');
+
+        if (!link || !emailInput || !successBox || !errorBox) {
+            return;
+        }
+
+        const successList = successBox.querySelector('ul');
+        const errorList = errorBox.querySelector('ul');
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+
+        function show(box, list, message) {
+            list.innerHTML = '';
+            const item = document.createElement('li');
+            item.textContent = message;
+            list.appendChild(item);
+            box.style.display = 'block';
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function clear() {
+            successBox.style.display = 'none';
+            errorBox.style.display = 'none';
+        }
+
+        link.addEventListener('click', async function (event) {
+            event.preventDefault();
+            clear();
+
+            const email = (emailInput.value || '').trim();
+            if (!email) {
+                show(errorBox, errorList, 'Введите email, указанный при регистрации, и нажмите «Забыли пароль?» ещё раз.');
+                emailInput.focus();
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('email', email);
+            if (tokenInput) {
+                formData.append('__RequestVerificationToken', tokenInput.value);
+            }
+
+            const originalText = link.textContent;
+            link.textContent = 'Отправляем...';
+            link.style.pointerEvents = 'none';
+
+            try {
+                const response = await fetch('@Url.Action("ForgotPassword", "Account")', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    show(successBox, successList, data.message);
+                } else {
+                    show(errorBox, errorList, data.message || 'Не удалось отправить письмо. Попробуйте позже.');
+                }
+            } catch (error) {
+                show(errorBox, errorList, 'Не удалось отправить запрос. Проверьте подключение к сети и попробуйте ещё раз.');
+            } finally {
+                link.textContent = originalText;
+                link.style.pointerEvents = '';
+            }
+        });
+    })();
 </script>
