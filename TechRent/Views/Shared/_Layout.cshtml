@@ -30,7 +30,7 @@
         <header class="header">
             @if (Convert.ToString(ViewData["css"]) == "admin")
             {
-                <a asp-controller="Home" asp-action="Index" class="logo-area">
+                <a asp-controller="Admin" asp-action="Index" class="logo-area">
                     <div class="logo-icon">
                         <span class="material-symbols-outlined">sports_soccer</span>
                     </div>
@@ -104,9 +104,20 @@
 
                 @if (User.Identity.IsAuthenticated)
                 {
-                    <a class="icon-button" asp-controller="Profile" asp-action="Index" aria-label="Профиль">
-                        <span class="material-symbols-outlined">person</span>
-                    </a>
+                    @if (Convert.ToString(ViewData["css"]) == "admin")
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="admin-logout-form">
+                            <button type="submit" class="icon-button" aria-label="Выйти" title="Выйти">
+                                <span class="material-symbols-outlined">logout</span>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="icon-button" asp-controller="Profile" asp-action="Index" aria-label="Профиль">
+                            <span class="material-symbols-outlined">person</span>
+                        </a>
+                    }
                 }
                 else
                 {

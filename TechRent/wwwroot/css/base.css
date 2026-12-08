@@ -286,6 +286,11 @@ img {
     flex-shrink: 0;
 }
 
+.admin-logout-form {
+    display: flex;
+    margin: 0;
+}
+
 .icon-button,
 .cart-button {
     display: inline-flex;

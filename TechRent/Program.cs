@@ -56,6 +56,26 @@ namespace TechRent
             app.UseAuthentication(); // ����������� ��� Identity
             app.UseAuthorization();
 
+            // Admin users can access only the admin panel (and logout).
+            app.Use(async (context, next) =>
+            {
+                var user = context.User;
+                if (user.Identity?.IsAuthenticated == true && user.IsInRole("Admin"))
+                {
+                    var path = context.Request.Path.Value ?? string.Empty;
+                    var canAccess = path.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase)
+                        || path.StartsWith("/Account/Logout", StringComparison.OrdinalIgnoreCase);
+
+                    if (!canAccess)
+                    {
+                        context.Response.Redirect("/Admin/Index");
+                        return;
+                    }
+                }
+
+                await next();
+            });
+
             // �����: ��������� �������� ��� Razor Pages Identity
             app.MapRazorPages(); // ��� ����� ��������!
             app.MapControllerRoute(
