@@ -515,7 +515,7 @@ namespace TechRent.Controllers
             ViewBag.CurrentPage = page;
             ViewBag.PageSize = pageSize;
             ViewBag.TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            ViewBag.Roles = new[] { "Admin", "User" }; // Available roles
+            ViewBag.Roles = new[] { "Admin", "Supplier", "User" }; // Available roles
 
             return View(pagedUsers);
         }
@@ -541,7 +541,7 @@ namespace TechRent.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditUser(string id, string phoneNumber, string role,
-            string emailConfirmed, string phoneNumberConfirmed, string twoFactorEnabled)
+            string emailConfirmed)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user == null)
@@ -552,8 +552,6 @@ namespace TechRent.Controllers
             // Update basic info - проверяем значение "true" от чекбокса
             user.PhoneNumber = phoneNumber;
             user.EmailConfirmed = emailConfirmed == "true";
-            user.PhoneNumberConfirmed = phoneNumberConfirmed == "true";
-            user.TwoFactorEnabled = twoFactorEnabled == "true";
 
             var updateResult = await _userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
@@ -932,6 +930,8 @@ namespace TechRent.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Офис создаётся администратором, он же указывается как поставщик/создатель.
+                office.SupplierId ??= _userManager.GetUserId(User);
                 _context.Add(office);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Offices));
@@ -943,7 +943,9 @@ namespace TechRent.Controllers
         public async Task<IActionResult> EditOffice(int? id)
         {
             if (id == null) return NotFound();
-            var office = await _context.Offices.FindAsync(id);
+            var office = await _context.Offices
+                .Include(o => o.Supplier)
+                .FirstOrDefaultAsync(o => o.Id == id);
             if (office == null) return NotFound();
             return View(office);
         }
@@ -956,7 +958,15 @@ namespace TechRent.Controllers
             if (id != office.Id) return NotFound();
             if (ModelState.IsValid)
             {
-                _context.Update(office);
+                var existing = await _context.Offices.FindAsync(id);
+                if (existing == null) return NotFound();
+
+                existing.Name = office.Name;
+                existing.Address = office.Address;
+                existing.Latitude = office.Latitude;
+                existing.Longitude = office.Longitude;
+                // SupplierId не меняем: сохраняем пользователя, создавшего офис.
+
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Offices));
             }

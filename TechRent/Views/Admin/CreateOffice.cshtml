@@ -16,7 +16,7 @@
             <h1 class="page-title">Добавить офис</h1>
         </div>
 
-        <div class="form-card" style="max-width:700px;">
+        <div class="form-card" style="max-width:700px; margin: 0 auto;">
             <form asp-action="CreateOffice" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -34,12 +34,12 @@
                 <div style="display:flex; gap:16px;">
                     <div class="form-group" style="flex:1;">
                         <label asp-for="LatitudeString" class="form-label"></label>
-                        <input asp-for="LatitudeString" id="latInput" class="form-input" placeholder="55.751574" />
+                        <input asp-for="LatitudeString" id="latInput" class="form-input" placeholder="53.904500" />
                         <span asp-validation-for="LatitudeString" class="text-danger"></span>
                     </div>
                     <div class="form-group" style="flex:1;">
                         <label asp-for="LongitudeString" class="form-label"></label>
-                        <input asp-for="LongitudeString" id="lngInput" class="form-input" placeholder="37.573856" />
+                        <input asp-for="LongitudeString" id="lngInput" class="form-input" placeholder="27.561500" />
                         <span asp-validation-for="LongitudeString" class="text-danger"></span>
                     </div>
                 </div>
@@ -66,8 +66,8 @@
 <script>
     ymaps.ready(function () {
         const map = new ymaps.Map("pickMap", {
-            center: [55.751574, 37.573856],
-            zoom: 10,
+            center: [53.904500, 27.561500],
+            zoom: 12,
             controls: ['zoomControl', 'searchControl']
         });
 

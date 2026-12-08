@@ -2193,3 +2193,13 @@
 [data-theme="dark"] .text-danger {
     color: #fca5a5;
 }
+/* Иконка белорусского рубля в полях цены/залога: сохраняем пропорции SVG. */
+.price-input-group .price-currency .br-icon1 {
+    width: 12px;
+    height: 15px;
+}
+
+/* Больше внутреннего отступа слева, чтобы значение не прилипало к иконке. */
+.price-input-group .price-input {
+    padding-left: 3rem;
+}

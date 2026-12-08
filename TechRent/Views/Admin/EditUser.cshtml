@@ -10,7 +10,7 @@
 @{
     var roles = await UserManager.GetRolesAsync(Model);
     var currentRole = roles.FirstOrDefault() ?? "User";
-    var allRoles = new[] { "Admin", "User" };
+    var allRoles = new[] { "Admin", "Supplier", "User" };
 }
 
 <main class="main-content">
@@ -69,26 +69,6 @@
                             <span class="toggle-text">Email подтверждён</span>
                             <div class="relative">
                                 <input type="checkbox" class="toggle-input" name="emailConfirmed" value="true" @(Model.EmailConfirmed ? "checked" : "") />
-                                <div class="toggle-switch"></div>
-                            </div>
-                        </label>
-                    </div>
-
-                    <div class="form-group toggle-wrapper">
-                        <label class="toggle">
-                            <span class="toggle-text">Телефон подтверждён</span>
-                            <div class="relative">
-                                <input type="checkbox" class="toggle-input" name="phoneNumberConfirmed" value="true" @(Model.PhoneNumberConfirmed ? "checked" : "") />
-                                <div class="toggle-switch"></div>
-                            </div>
-                        </label>
-                    </div>
-
-                    <div class="form-group toggle-wrapper">
-                        <label class="toggle">
-                            <span class="toggle-text">Двухфакторная аутентификация</span>
-                            <div class="relative">
-                                <input type="checkbox" class="toggle-input" name="twoFactorEnabled" value="true" @(Model.TwoFactorEnabled ? "checked" : "") />
                                 <div class="toggle-switch"></div>
                             </div>
                         </label>

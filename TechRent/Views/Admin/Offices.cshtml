@@ -46,7 +46,7 @@
                                     <td>@(office.Address ?? "—")</td>
                                     <td>@office.Latitude.ToString("F6")</td>
                                     <td>@office.Longitude.ToString("F6")</td>
-                                    <td>@(office.Supplier?.Email?.Split('@')[0] ?? "—")</td>
+                                    <td>@(office.Supplier?.Email ?? office.Supplier?.UserName ?? (office.SupplierId != null ? office.SupplierId : "—"))</td>
                                     <td class="actions-cell">
                                         <div class="action-buttons">
                                             <button class="action-button edit-button" title="Редактировать"
@@ -78,7 +78,7 @@
         latitude = o.Latitude,
         longitude = o.Longitude,
         address = o.Address ?? "",
-        supplierName = o.Supplier != null ? o.Supplier.Email.Split('@')[0] : "",
+        supplierName = o.Supplier != null ? (o.Supplier.Email ?? o.Supplier.UserName ?? "") : "",
         supplierId = o.SupplierId ?? ""
     })));
 
